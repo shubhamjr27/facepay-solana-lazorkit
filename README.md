@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FacePay: Biometric Payments on Solana
 
-## Getting Started
+A frictionless POS terminal using Lazorkit Passkeys.
+This project demonstrates a "Gasless / Keyless" payment flow where users pay with FaceID/TouchID.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Biometric Login:** No seed phrases. Login with FaceID (Passkeys).
+- **Gasless Transactions:** Uses Lazorkit Paymaster to sponsor gas fees.
+- **One-Click Payment:** "Pay with FaceID" connects, signs, and sends in one flow.
+- **Sleek UI:** Modern "Dark Mode" Coffee Shop POS terminal design.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework:** Next.js 14 (App Router)
+- **Styling:** Tailwind CSS + Framer Motion
+- **Blockchain:** Solana (Devnet)
+- **SDK:** Lazorkit (`@lazorkit/wallet`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup
 
-## Learn More
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Open [http://localhost:3000](http://localhost:3000) with your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Important Note on Passkeys
 
-## Deploy on Vercel
+Passkeys (WebAuthn) require a secure context (**HTTPS**).
+- They **will not work** on `http://localhost` in Safari.
+- They **might work** in Chrome on `localhost`.
+- For the best experience, deploy to Vercel/Netlify to get an HTTPS domain.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
