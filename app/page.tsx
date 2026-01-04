@@ -21,20 +21,6 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState<string>('');
 
   const PRICE_SOL = 0.05;
-  const PAYMASTER_URL = process.env.NEXT_PUBLIC_PAYMASTER_URL || "https://lazorkit-paymaster.onrender.com";
-
-  // Pre-warm the Paymaster (Render.com free tier sleeps after inactivity)
-  useState(() => {
-    const warmUp = async () => {
-        try {
-            console.log("Pinging paymaster to wake up...");
-            await fetch(PAYMASTER_URL, { method: 'HEAD' });
-        } catch (e) {
-            console.log("Paymaster ping sent.", e);
-        }
-    };
-    warmUp();
-  });
 
   const handlePayment = useCallback(async () => {
     try {
@@ -50,7 +36,9 @@ export default function Home() {
 
       // 1. Trigger FaceID Login
       console.log("Connecting...");
-      const walletInfo = await connect({ feeMode: 'paymaster' });
+      // Switch to 'user' mode to bypass the potentially unstable/sleeping Paymaster.
+      // We are funding the wallet with an airdrop anyway, so the user can pay their own fees.
+      const walletInfo = await connect({ feeMode: 'user' });
       console.log("Connected:", walletInfo);
 
       const smartWalletPubkey = new PublicKey(walletInfo.smartWallet);
@@ -101,10 +89,7 @@ export default function Home() {
         console.log("Success! Sig:", signature);
         setTxSignature(signature);
         setStatus('success');
-      } catch (txError: any) {
-         if (txError.message && (txError.message.includes("Failed to fetch") || txError.message.includes("503"))) {
-             throw new Error("Server is waking up. Please click 'Pay' again in 10 seconds.");
-         }
+      } catch (txError: unknown) {
          throw txError;
       }
 
