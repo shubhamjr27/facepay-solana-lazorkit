@@ -21,6 +21,20 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState<string>('');
 
   const PRICE_SOL = 0.05;
+  const PAYMASTER_URL = process.env.NEXT_PUBLIC_PAYMASTER_URL || "https://lazorkit-paymaster.onrender.com";
+
+  // Pre-warm the Paymaster (Render.com free tier sleeps after inactivity)
+  useState(() => {
+    const warmUp = async () => {
+        try {
+            console.log("Pinging paymaster to wake up...");
+            await fetch(PAYMASTER_URL, { method: 'HEAD' });
+        } catch (e) {
+            console.log("Paymaster ping sent.", e);
+        }
+    };
+    warmUp();
+  });
 
   const handlePayment = useCallback(async () => {
     try {
@@ -77,16 +91,22 @@ export default function Home() {
 
       // 4. Send Transaction
       console.log("Sending transaction...");
-      const signature = await signAndSendTransaction({
-        instructions: [transferIx],
-        transactionOptions: {
-            clusterSimulation: 'devnet',
-        }
-      });
-
-      console.log("Success! Sig:", signature);
-      setTxSignature(signature);
-      setStatus('success');
+      try {
+        const signature = await signAndSendTransaction({
+            instructions: [transferIx],
+            transactionOptions: {
+                clusterSimulation: 'devnet',
+            }
+        });
+        console.log("Success! Sig:", signature);
+        setTxSignature(signature);
+        setStatus('success');
+      } catch (txError: any) {
+         if (txError.message && (txError.message.includes("Failed to fetch") || txError.message.includes("503"))) {
+             throw new Error("Server is waking up. Please click 'Pay' again in 10 seconds.");
+         }
+         throw txError;
+      }
 
     } catch (error: unknown) {
       console.error("Payment Failed", error);
