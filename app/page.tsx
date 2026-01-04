@@ -14,7 +14,6 @@ function cn(...inputs: (string | undefined | null | false)[]) {
 
 // Merchant Wallet from Env or Fallback
 const MERCHANT_WALLET_ADDRESS = process.env.NEXT_PUBLIC_MERCHANT_WALLET || "HFYpYTvLd7mX3MjTmnvR72fSwEQi4i2hd6gyUmyxMh4m";
-const MERCHANT_WALLET = new PublicKey(MERCHANT_WALLET_ADDRESS); 
 
 export default function Home() {
   const { connect, signAndSendTransaction, isConnecting, isSigning } = useWallet();
@@ -29,6 +28,14 @@ export default function Home() {
       setStatus('processing');
       setErrorMsg('');
 
+      // Instantiate PublicKey here to avoid build-time errors
+      let merchantPubkey: PublicKey;
+      try {
+        merchantPubkey = new PublicKey(MERCHANT_WALLET_ADDRESS);
+      } catch (e) {
+        throw new Error("Invalid Merchant Wallet configuration");
+      }
+
       // 1. Trigger FaceID Login / Connect
       console.log("Connecting...");
       const walletInfo = await connect({ feeMode: 'paymaster' });
@@ -37,7 +44,7 @@ export default function Home() {
       // 2. Build Instructions
       const transferIx = SystemProgram.transfer({
         fromPubkey: new PublicKey(walletInfo.smartWallet),
-        toPubkey: MERCHANT_WALLET,
+        toPubkey: merchantPubkey,
         lamports: PRICE_SOL * LAMPORTS_PER_SOL,
       });
 
