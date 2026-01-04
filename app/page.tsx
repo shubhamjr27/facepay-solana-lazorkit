@@ -36,10 +36,9 @@ export default function Home() {
 
       // 1. Trigger FaceID Login
       console.log("Connecting...");
-      // Switch to 'user' mode to bypass the potentially unstable/sleeping Paymaster.
-      // We are funding the wallet with an airdrop anyway, so the user can pay their own fees.
-      const walletInfo = await connect({ feeMode: 'user' });
-      console.log("Connected:", walletInfo);
+      // Revert to paymaster mode, using our Proxy to bypass CORS/SSL issues with the Render backend
+      const walletInfo = await connect({ feeMode: 'paymaster' });
+      console.log("Connected. Wallet Info received:", JSON.stringify(walletInfo, null, 2));
 
       const smartWalletPubkey = new PublicKey(walletInfo.smartWallet);
       const connection = new (await import('@solana/web3.js')).Connection(
@@ -55,7 +54,8 @@ export default function Home() {
         setStatus('airdropping'); // Update UI to show we are funding
         console.log("Balance low. Requesting Airdrop...");
         try {
-            const airdropSig = await connection.requestAirdrop(smartWalletPubkey, 1 * LAMPORTS_PER_SOL);
+            // Request less SOL to avoid rate limits (0.5 SOL is plenty)
+            const airdropSig = await connection.requestAirdrop(smartWalletPubkey, 0.5 * LAMPORTS_PER_SOL);
             const latestBlockhash = await connection.getLatestBlockhash();
             await connection.confirmTransaction({
               signature: airdropSig,
@@ -64,7 +64,7 @@ export default function Home() {
             console.log("Airdrop successful");
         } catch (airdropError) {
             console.error("Airdrop failed:", airdropError);
-            throw new Error("New wallet needs SOL. Auto-funding failed (Devnet rate limit). Please try again in 1 min.");
+            throw new Error("Devnet Faucet is busy. Please try again in 10 seconds or visit faucet.solana.com");
         }
       }
 
@@ -89,7 +89,11 @@ export default function Home() {
         console.log("Success! Sig:", signature);
         setTxSignature(signature);
         setStatus('success');
-      } catch (txError: unknown) {
+      } catch (txError: any) {
+         const msg = txError?.message || "";
+         if (msg.includes("Service Unavailable") || msg.includes("503") || msg.includes("Failed to get payer")) {
+             throw new Error("System Offline: The Lazorkit Paymaster service is down (503). Unable to sponsor transaction.");
+         }
          throw txError;
       }
 

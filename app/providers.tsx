@@ -1,19 +1,20 @@
 'use client';
 
-import { LazorkitProvider } from '@lazorkit/wallet';
-import { ReactNode } from 'react';
+import { useWalletStore, LazorkitProvider } from '@lazorkit/wallet';
+import { ReactNode, useEffect, useRef, useMemo } from 'react';
 
-// Define config outside component to ensure stable reference
-// Use our local API route that returns a mock success response.
-const PAYMASTER_CONFIG = {
-  paymasterUrl: "/api/dummy-paymaster", 
-};
+const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://api.devnet.solana.com";
 
 export function Providers({ children }: { children: ReactNode }) {
+  // Use stable config reference to prevent loop
+  const paymasterConfig = useMemo(() => ({
+     paymasterUrl: "/api/dummy-paymaster"
+  }), []);
+
   return (
     <LazorkitProvider
-      rpcUrl={process.env.NEXT_PUBLIC_RPC_URL || "https://api.devnet.solana.com"}
-      paymasterConfig={PAYMASTER_CONFIG}
+      rpcUrl={RPC_URL}
+      paymasterConfig={paymasterConfig}
     >
       {children}
     </LazorkitProvider>

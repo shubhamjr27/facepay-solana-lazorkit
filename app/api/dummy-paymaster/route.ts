@@ -1,20 +1,33 @@
 import { NextResponse } from 'next/server';
 
-export async function POST() {
-  // The SDK likely sends a JSON-RPC request or a simple GET/POST.
-  // We return a valid-looking JSON-RPC response with a random Public Key.
-  // This satisfies the SDK's "getPayer" check.
-  
-  return NextResponse.json({
-    jsonrpc: "2.0",
-    result: "11111111111111111111111111111111", // System Program ID (always valid)
-    id: 1
-  }, {
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+const REAL_PAYMASTER_URL = "https://lazorkit-paymaster.onrender.com";
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    console.log("Proxying request to Paymaster:", body);
+
+    const response = await fetch(REAL_PAYMASTER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      console.error("Paymaster Error:", response.status, response.statusText);
+      // Even if 503, return it so client knows.
+      return NextResponse.json({ error: "Paymaster Upstream Error" }, { status: response.status });
     }
-  });
+
+    const data = await response.json();
+    return NextResponse.json(data);
+
+  } catch (error) {
+    console.error("Proxy Error:", error);
+    return NextResponse.json({ error: "Internal Proxy Error" }, { status: 500 });
+  }
 }
 
 export async function OPTIONS() {
