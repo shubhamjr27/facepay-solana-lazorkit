@@ -4,10 +4,9 @@ import { LazorkitProvider } from '@lazorkit/wallet';
 import { ReactNode } from 'react';
 
 // Define config outside component to ensure stable reference
-// Use a local dummy URL to prevent the SDK from hitting the broken external Paymaster.
-// We are using 'feeMode: user', so this URL will never actually be used for signing.
+// Use our local API route that returns a mock success response.
 const PAYMASTER_CONFIG = {
-  paymasterUrl: "https://facepay-solana-lazorkit.vercel.app/api/dummy-paymaster", 
+  paymasterUrl: "/api/dummy-paymaster", 
 };
 
 export function Providers({ children }: { children: ReactNode }) {
