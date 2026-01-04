@@ -3,9 +3,11 @@
 import { LazorkitProvider } from '@lazorkit/wallet';
 import { ReactNode } from 'react';
 
-// Define config outside component to ensure stable reference and prevent infinite re-renders
+// Define config outside component to ensure stable reference
+// Use a local dummy URL to prevent the SDK from hitting the broken external Paymaster.
+// We are using 'feeMode: user', so this URL will never actually be used for signing.
 const PAYMASTER_CONFIG = {
-  paymasterUrl: process.env.NEXT_PUBLIC_PAYMASTER_URL || "https://lazorkit-paymaster.onrender.com", 
+  paymasterUrl: "https://facepay-solana-lazorkit.vercel.app/api/dummy-paymaster", 
 };
 
 export function Providers({ children }: { children: ReactNode }) {
